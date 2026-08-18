@@ -953,6 +953,7 @@ struct ExperimentalTab: View {
                 Text(model.loc("Records tap health events in memory (never the text you type). Turn it on, reproduce the problem, then Copy debug log and paste it into your report — or save it as a file."))
                     .font(.caption).foregroundStyle(.secondary)
                 HStack {
+                    Button { copySupportReport() } label: { Label(model.loc("Copy support report"), systemImage: "doc.text.magnifyingglass") }
                     Button { copyLog() } label: { Label(model.loc("Copy debug log"), systemImage: "doc.on.doc") }
                     Button { saveLog() } label: { Label(model.loc("Save debug log…"), systemImage: "square.and.arrow.down") }
                     Button { DebugLog.clear(); saveResult = nil } label: { Label(model.loc("Clear"), systemImage: "trash") }
@@ -963,6 +964,12 @@ struct ExperimentalTab: View {
             }
         }
         .formStyle(.grouped)
+    }
+
+    private func copySupportReport() {
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(SupportReport.build(), forType: .string)
+        saveResult = model.loc("Copied support report — paste it into your bug report.")
     }
 
     /// Clipboard, not a file. The report flow (BAO-LOI.md) ends with the log pasted
@@ -992,6 +999,14 @@ struct ExperimentalTab: View {
 
     /// Current runtime state prepended to the log for context (no typed text).
     private func debugHeader() -> [String] { DebugHeader.build() }
+}
+
+/// Full bug-report payload: a greppable support-report title plus the same structural
+/// runtime header and debug ring users already share. No typed text is added here.
+enum SupportReport {
+    static func build() -> String {
+        DebugLog.snapshot(header: ["VietTelex support report"] + DebugHeader.build())
+    }
 }
 
 /// Extracted from ExperimentalTab so it's testable without a SwiftUI environment —

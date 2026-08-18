@@ -40,6 +40,28 @@ final class AppSupportTests: XCTestCase {
         XCTAssertTrue(DebugLog.snapshot(header: []).contains("log empty"))
     }
 
+    func testSupportReportIncludesRuntimeHeaderAndLog() {
+        let wasOn = AppState.shared.debugLogging
+        defer {
+            AppState.shared.debugLogging = wasOn
+            DebugLog.clear()
+        }
+        DebugLog.clear()
+        AppState.shared.debugLogging = true
+        DebugLog.log("support-report test event")
+
+        let report = SupportReport.build()
+        XCTAssertTrue(report.contains("VietTelex support report"))
+        XCTAssertTrue(report.contains("VietTelex debug log"))
+        XCTAssertTrue(report.contains("macOS:"))
+        XCTAssertTrue(report.contains("accessibility:"))
+        XCTAssertTrue(report.contains("settings:"))
+        XCTAssertTrue(report.contains("support-report test event"))
+
+        DebugLog.clear()
+        XCTAssertTrue(SupportReport.build().contains("log empty"))
+    }
+
     // MARK: Updater — pure logic
 
     func testVersionCompare() {
